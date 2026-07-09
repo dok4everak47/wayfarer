@@ -1,0 +1,18 @@
+# Zeabur 部署配置（教程推荐平台）
+# Zeabur 会自动识别 composer.json 为 PHP 项目；本文件确保：
+#   1. 生产构建（composer 生产依赖 + 前端 vite build）
+#   2. 以可外部访问的端口启动（Zeabur 注入 $PORT）
+#
+# 关键决策（与本地 .env 一致）：
+#   - QUEUE_CONNECTION=sync  → 单进程，无需独立 queue worker
+#   - SQLite 持久卷 /data     → DB_DATABASE=/data/database.sqlite
+
+[phases.build]
+cmds = [
+  "composer install --no-dev --optimize-autoloader --no-interaction",
+  "npm ci",
+  "npm run build"
+]
+
+[start]
+cmd = "php artisan serve --host=0.0.0.0 --port=$PORT"
