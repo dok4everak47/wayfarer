@@ -24,3 +24,6 @@ yarn-error.log
 
 # 测试专用库（由 phpunit.xml 的 DB_DATABASE 指定，绝不提交）
 /database/testing.sqlite
+# 开发库（本地数据，含测试账号，绝不提交）
+/database/database.sqlite
+*.sqlite
