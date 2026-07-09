@@ -27,3 +27,8 @@ yarn-error.log
 # 开发库（本地数据，含测试账号，绝不提交）
 /database/database.sqlite
 *.sqlite
+
+# 部署产物（镜像 tar 包 / 运行时数据卷，绝不提交）
+/wayfarer-image.tar.gz
+/data
+.env.production

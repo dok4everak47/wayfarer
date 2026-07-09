@@ -17,6 +17,13 @@
 ## 日历导出（macOS）
 - 检测到 macOS 时，`.ics` 按钮弹确认框，确认后走 `?inline=1`（`Content-Disposition: inline`，系统日历接管，不下载文件）；非 macOS 保持下载。改动：trip-view.blade.php + ItineraryExportController::export() + app.css([x-cloak])。
 
+## 部署 / Docker 构建
+- **国内镜像源 `docker.1ms.run` 可加速但拉不到 php**：`node`/`composer` 镜像源有，`php` 基础镜像（含 `php:8.4-fpm-alpine`）直连/走代理均报 `not found`。
+  - Dockerfile 现状：`node:20-alpine`、`composer:2` 走 `docker.1ms.run/library/...` 直连；`php:8.4-fpm-alpine` 回退 Docker Hub（走代理）。
+  - 构建命令：`HTTPS_PROXY=http://127.0.0.1:7892 HTTP_PROXY=http://127.0.0.1:7892 NO_PROXY=docker.1ms.run docker build --build-arg HTTPS_PROXY=... --build-arg HTTP_PROXY=... -t wayfarer:test .`（NO_PROXY 让镜像源直连快，php 走代理，build-arg 让容器内 composer 走代理装依赖）。
+  - 效果：构建从几十分钟降到 ~90s。腾讯云轻量服务器上 Docker Hub 直连快、无需镜像源。
+- 部署目标定为**腾讯云轻量服务器 Lighthouse + Docker**（国内最快最稳、磁盘天然持久、SQLite 不用挂卷）。文件：`Dockerfile` / `docker/`(nginx,supervisord,php-fpm,entrypoint) / `docker-compose.yml` / `.dockerignore` / `DEPLOY-LIGHTHOUSE.md` / `.env.production.example`。
+
 ## 技术栈决策（作业提交）
 - 用户确认：**本教程作业以 Wayfarer (Laravel/PHP) 提交**，重点放在 **Agent 编排层**（TripPlannerAgent + 工具调用循环），而非前端栈。
 - 理由：Laravel 版功能已高度 PRD 对齐且超额（真实工具数据），Next.js 版（wayfarer-next）缺 auth/history/admin/regenerate 四个核心页。

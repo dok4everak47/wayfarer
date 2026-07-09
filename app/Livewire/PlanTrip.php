@@ -50,9 +50,11 @@ class PlanTrip extends Component
         $this->errorMessage = '';
         $this->runStatus = 'idle';
 
-        $hasStructured = $this->destination !== '' || $this->startDate !== ''
-            || $this->endDate !== '' || $this->budget !== '' || $this->dietary !== ''
-            || $this->origin !== '' || ! empty($this->preferences);
+        // Nullable fields (e.g. $budget) must be treated as empty, not "filled".
+        $filled = fn ($v) => $v !== null && $v !== '';
+        $hasStructured = $filled($this->destination) || $filled($this->startDate)
+            || $filled($this->endDate) || $filled($this->budget) || $filled($this->dietary)
+            || $filled($this->origin) || ! empty($this->preferences);
 
         if (trim($this->prompt) === '' && ! $hasStructured) {
             $this->errorMessage = '请用自然语言描述你的旅行，或填写结构化字段。';

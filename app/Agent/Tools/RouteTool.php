@@ -40,10 +40,11 @@ class RouteTool implements AgentTool
     {
         $apiKey = config('agent.openrouteservice.api_key');
         if (! $apiKey) {
+            // Neutral note (no `error` key): the agent loop must not treat a
+            // missing ORS key as a hard failure and waste rounds retrying. The
+            // plan simply omits route distance/duration.
             return [
-                'error' => 'OpenRouteService not configured',
-                'hint' => 'Set OPENROUTESERVICE_API_KEY in .env to enable real routing. '
-                    .'Route distance/duration omitted from plan.',
+                'note' => 'OpenRouteService not configured; route distance/duration omitted from plan.',
             ];
         }
 

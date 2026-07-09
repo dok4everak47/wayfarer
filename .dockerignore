@@ -1,0 +1,23 @@
+.git
+.gitignore
+node_modules
+vendor
+.env
+.env.example
+.env.production
+.env.production.example
+
+# 本地数据库绝不进镜像
+database/database.sqlite
+database/testing.sqlite
+
+tests
+.github
+
+# 运行时产物（容器启动时会重建）
+storage/logs/*.log
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+bootstrap/cache/*.php

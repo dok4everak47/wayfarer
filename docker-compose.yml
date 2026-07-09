@@ -1,0 +1,18 @@
+services:
+  wayfarer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: wayfarer:latest
+    container_name: wayfarer
+    ports:
+      - "80:80"
+    volumes:
+      # 只挂数据库文件：Lighthouse 是真 VM，宿主机磁盘天然持久，
+      # SQLite 不用像容器平台那样额外挂持久卷。
+      - ./data/database.sqlite:/var/www/database/database.sqlite
+      # 运行时目录（session/缓存/日志），挂上则容器重建也不丢登录态
+      - ./data/storage:/var/www/storage
+    env_file:
+      - .env.production
+    restart: unless-stopped

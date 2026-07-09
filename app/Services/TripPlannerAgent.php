@@ -28,6 +28,7 @@ class TripPlannerAgent
     protected ?string $prompt = null;
     protected array $constraints = [];
     protected ?array $submittedPlan = null;
+    protected int $searchCount = 0;
 
     public function __construct(protected LlmClient $client)
     {
@@ -46,6 +47,7 @@ class TripPlannerAgent
         $this->prompt = $prompt;
         $this->constraints = $structured;
         $this->submittedPlan = null;
+        $this->searchCount = 0;
 
         return $this;
     }
@@ -131,12 +133,24 @@ class TripPlannerAgent
     /** Execute a single tool by name, isolating failures. */
     protected function dispatchTool(string $name, array $input): mixed
     {
+        // Guardrail: stop the model from endlessly searching POIs and never
+        // assembling the plan. Once the cap is hit, every further search_pois
+        // call returns a neutral nudge so the model is forced to submit.
+        if ($name === 'search_pois') {
+            $this->searchCount++;
+            if ($this->searchCount > 14) {
+                return ['note' => '已收集到足够的 POI 数据，请停止搜索并立即调用 '
+                    .'submit_itinerary 提交完整行程（必须包含 trip_title 与完整的 days 数组，不得为空）。'];
+            }
+        }
+
         $tool = $this->tools[$name] ?? null;
         if (! $tool) {
             return ['error' => "unknown tool: {$name}"];
         }
         try {
-            return $tool->run($input);
+            $r = $tool->run($input);
+            return $r;
         } catch (\Throwable $e) {
             return ['error' => $e->getMessage()];
         }
@@ -252,6 +266,11 @@ PROMPT;
 2. 使用工具获取真实数据（通过 search_pois 获取坐标、get_route 获取路线时长、get_exchange_rate 获取汇率）。
 3. 编排逐日行程，确保所有经纬度、价格、链接均来自工具返回的真实数据。
 4. 当所有事实字段都已基于工具数据时，调用 submit_itinerary 一次提交完整行程。在事实数据齐备前不要调用。
+
+效率与质量约束：
+- 每个 POI 只需搜索一次，不要在多轮中重复搜索相同地点；总搜索次数控制在合理范围内（约 8–15 次），尽早进入编排阶段。
+- submit_itinerary 的入参必须是包含 trip_title 与完整 days 数组的非空对象；绝不允许传入空对象或空数组。如果数据尚未齐全，继续搜索，不要提交空行程。
+- 每日 items 的经纬度必须来自 search_pois 的真实返回；不得编造。
 
 输出语言：所有行程标题、备注等面向用户的内容使用中文。
 SYSTEM;

@@ -11,8 +11,8 @@ return [
         'api_key' => env('DEEPSEEK_API_KEY', env('ANTHROPIC_API_KEY')),
         'model' => env('DEEPSEEK_MODEL', 'deepseek-chat'),
         'base_url' => env('DEEPSEEK_BASE_URL', 'https://api.deepseek.com'),
-        'max_tokens' => (int) env('LLM_MAX_TOKENS', 4096),
-        'max_tool_rounds' => (int) env('LLM_MAX_TOOL_ROUNDS', 8),
+        'max_tokens' => (int) env('LLM_MAX_TOKENS', 8192),
+        'max_tool_rounds' => (int) env('LLM_MAX_TOOL_ROUNDS', 16),
     ],
 
     // Anthropic Messages API (used only when LLM_PROVIDER=anthropic).
